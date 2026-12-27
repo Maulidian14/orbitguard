@@ -42,5 +42,22 @@ const forged = await fetch(`${BASE}/api/x402/research`, {
 });
 check("x402 forged proof rejected with 402", forged.status === 402, `status=${forged.status}`);
 
+
+// 4. Freeze auth: no PIN -> 401 (no tx), valid PIN -> freeze then unfreeze (final unfrozen)
+const noPin = await fetch(`${BASE}/api/owner/freeze`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ frozen: true }) });
+check("freeze without PIN rejected HTTP 401", noPin.status === 401, `status=${noPin.status}`);
+if (process.env.OWNER_PIN) {
+  const h = { "content-type": "application/json", "x-owner-pin": process.env.OWNER_PIN };
+  const fr = await fetch(`${BASE}/api/owner/freeze`, { method: "POST", headers: h, body: JSON.stringify({ frozen: true }) });
+  const frBody = await fr.json();
+  check("freeze with valid PIN succeeds", fr.ok && frBody.frozen === true, frBody.tx_hash);
+  const un = await fetch(`${BASE}/api/owner/freeze`, { method: "POST", headers: h, body: JSON.stringify({ frozen: false }) });
+  const unBody = await un.json();
+  check("unfreeze with valid PIN succeeds, final unfrozen", un.ok && unBody.frozen === false && unBody.vault?.frozen === false, unBody.tx_hash);
+} else check("OWNER_PIN env provided for freeze test", false, "set OWNER_PIN");
+// 5. Cooldown: immediate second full run -> 429
+const again = await fetch(`${BASE}/api/demo/simulate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) });
+check("full simulation cooldown HTTP 429", again.status === 429, `status=${again.status}`);
+
 console.log(`\n${pass} PASS / ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

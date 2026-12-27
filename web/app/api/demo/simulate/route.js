@@ -2,6 +2,8 @@ import { payOnChain, getVaultState, MERCHANT, ATTACKER } from "../../../../lib/s
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
+const fullRunByIp = new Map();
+const COOLDOWN_MS = 60_000;
 
 // Full x402 flow over real HTTP against this same deployment:
 // GET (402 + invoice) -> agent pays on Stellar Testnet -> GET with proof (200).
@@ -66,6 +68,12 @@ export async function POST(request) {
     const body = await request.json().catch(() => ({}));
     const origin = new URL(request.url).origin;
     const ids = body.all ? ["weather", "research", "unknown_merchant", "drain", "replay"] : [body.scenario];
+    if (body.all) {
+      const ip = (request.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
+      const now = Date.now(); const last = fullRunByIp.get(ip) || 0;
+      if (now - last < COOLDOWN_MS) return Response.json({ ok: false, error: `Full simulation cooldown: retry in ${Math.ceil((COOLDOWN_MS-(now-last))/1000)}s (protects daily budget on shared demo)` }, { status: 429 });
+      fullRunByIp.set(ip, now);
+    }
     if (!ids[0] || ids.some((id) => !SCENARIOS[id])) {
       return Response.json({ ok: false, error: `scenario must be one of ${Object.keys(SCENARIOS).join(", ")} or {all:true}` }, { status: 400 });
     }

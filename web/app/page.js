@@ -52,8 +52,10 @@ export default function Page() {
     if (!vault) return;
     setBusy("freeze"); setError(null);
     try {
+      const pin = window.prompt("Owner PIN required on shared live demo to prevent unauthorized freeze — unauthenticated requests return HTTP 401. Enter owner PIN:");
+      if (!pin) { setBusy(null); return; }
       const r = await fetch("/api/owner/freeze", {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST", headers: { "content-type": "application/json", "x-owner-pin": pin },
         body: JSON.stringify({ frozen: !vault.frozen }),
       });
       const body = await r.json();
@@ -101,6 +103,7 @@ export default function Page() {
           <button className={vault?.frozen ? "freeze-btn unfreeze" : "freeze-btn"} onClick={toggleFreeze} disabled={!vault || busy !== null}>
             {busy === "freeze" ? "Sending on-chain…" : vault?.frozen ? "▶ Unfreeze Vault" : "⏻ Freeze Vault (Emergency Kill Switch)"}
           </button>
+          <p className="hint">Owner PIN required on shared live demo to prevent unauthorized freeze — unauthenticated requests return HTTP 401.</p>
         </div>
 
         <div className="card">
