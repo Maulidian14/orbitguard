@@ -1,4 +1,4 @@
-import { payOnChain, getVaultState, MERCHANT, ATTACKER } from "../../../../lib/stellar.js";
+import { payOnChain, getVaultState, secondsSinceLastX402Payment, MERCHANT, ATTACKER } from "../../../../lib/stellar.js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -72,6 +72,8 @@ export async function POST(request) {
       const ip = (request.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
       const now = Date.now(); const last = fullRunByIp.get(ip) || 0;
       if (now - last < COOLDOWN_MS) return Response.json({ ok: false, error: `Full simulation cooldown: retry in ${Math.ceil((COOLDOWN_MS-(now-last))/1000)}s (protects daily budget on shared demo)` }, { status: 429 });
+      const age = await secondsSinceLastX402Payment();
+      if (age !== null && age < 60) return Response.json({ ok: false, error: `Full simulation cooldown: retry in ${60-age}s (protects daily budget on shared demo)` }, { status: 429 });
       fullRunByIp.set(ip, now);
     }
     if (!ids[0] || ids.some((id) => !SCENARIOS[id])) {

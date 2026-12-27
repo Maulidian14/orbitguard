@@ -187,3 +187,22 @@ export async function verifyPaymentTx(txHash, { invoiceId, merchant, amountUsdc 
   if (!approved) return { ok: false, error: "no matching PaymentApproved event for invoice/merchant/amount", events };
   return { ok: true, event: approved };
 }
+
+// Seconds since the last x402 PaymentApproved event on-chain (shared across
+// serverless instances, unlike in-memory state). null if none recent/found.
+export async function secondsSinceLastX402Payment() {
+  try {
+    const srv = server();
+    const latest = await srv.getLatestLedger();
+    const page = await srv.getEvents({ startLedger: Math.max(1, latest.sequence - 500), filters: [{ type: "contract", contractIds: [GUARD_ID] }], limit: 100 });
+    let newest = null;
+    for (const e of page.events || []) {
+      const parsed = parseEvent(e);
+      if (parsed?.name === "PaymentApproved" && /^(weather|research)-/.test(parsed.invoice_id || "")) {
+        const ts = Date.parse(e.ledgerClosedAt);
+        if (!newest || ts > newest) newest = ts;
+      }
+    }
+    return newest ? Math.floor((Date.now() - newest) / 1000) : null;
+  } catch { return null; }
+}
