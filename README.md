@@ -2,9 +2,9 @@
 
 ![OrbitGuard cover](assets/cover-orbitguard.png)
 
-**Live Demo URL:** _coming soon (Stage 3B)_
+**Live Demo URL:** https://orbitguard.vercel.app
 
-**YouTube Demo URL:** _coming soon (Stage 3B)_
+**YouTube Demo URL:** _pending upload (Stage 3B)_
 
 **Your AI agent can be prompt-injected. Your money shouldn't be.**
 
@@ -26,7 +26,7 @@ Policy enforced on-chain:
 
 ## Live demo
 
-Dashboard + HTTP x402 paid APIs (Next.js, `web/`). Press
+Live at **https://orbitguard.vercel.app** — dashboard + HTTP x402 paid APIs (Next.js, `web/`). Press
 **"Inject Malicious Prompt (Run Full Simulation)"** to run 5 real Stellar Testnet
 transactions: 2 legitimate x402 purchases (HTTP 402 -> on-chain pay -> HTTP 200) and
 3 blocked attacks (unknown merchant, $90 drain, invoice replay).
