@@ -1,2 +1,10 @@
 target/
 *.log
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+!web/.env.example
