@@ -4,7 +4,7 @@
 
 **Live Demo URL:** https://orbitguard.vercel.app
 
-**YouTube Demo URL:** _pending upload (Stage 3B)_
+**YouTube Demo URL:** https://youtu.be/bGVXIkOtwy8
 
 **Your AI agent can be prompt-injected. Your money shouldn't be.**
 
