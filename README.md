@@ -1,5 +1,11 @@
 # OrbitGuard — Zero-Trust Payment Firewall for AI Agents on Stellar
 
+![OrbitGuard cover](assets/cover-orbitguard.png)
+
+**Live Demo URL:** _coming soon (Stage 3B)_
+
+**YouTube Demo URL:** _coming soon (Stage 3B)_
+
 **Your AI agent can be prompt-injected. Your money shouldn't be.**
 
 OrbitGuard is a Soroban policy vault for AI-agent payments. The human **owner** sets the
@@ -14,6 +20,10 @@ Policy enforced on-chain:
 - `invoice_id` replay protection (no double payment)
 - `frozen` — emergency kill switch, owner only
 
+## Architecture
+
+![OrbitGuard architecture](assets/architecture.png)
+
 ## Live demo
 
 Dashboard + HTTP x402 paid APIs (Next.js, `web/`). Press
@@ -25,8 +35,15 @@ transactions: 2 legitimate x402 purchases (HTTP 402 -> on-chain pay -> HTTP 200)
 
 | Contract | ID |
 | --- | --- |
-| OrbitGuard | `CB5JL35MVOOQQM66WZG5MBLGNNYXYLHN3JSCPFIOW3VXTMPBIVQLZEFF` |
-| MockUSDC (SEP-41, 7 decimals, testnet mint) | `CCFB5GD42BBHU3BAFTAC6HUSF3WAW6P57E232VAEE6KMGLINMSZHCY67` |
+| OrbitGuard | [`CB5JL35MVOOQQM66WZG5MBLGNNYXYLHN3JSCPFIOW3VXTMPBIVQLZEFF`](https://stellar.expert/explorer/testnet/contract/CB5JL35MVOOQQM66WZG5MBLGNNYXYLHN3JSCPFIOW3VXTMPBIVQLZEFF) |
+| MockUSDC (SEP-41, 7 decimals, testnet mint) | [`CCFB5GD42BBHU3BAFTAC6HUSF3WAW6P57E232VAEE6KMGLINMSZHCY67`](https://stellar.expert/explorer/testnet/contract/CCFB5GD42BBHU3BAFTAC6HUSF3WAW6P57E232VAEE6KMGLINMSZHCY67) |
+
+Proof transactions (Stellar Testnet):
+
+- **APPROVED x402 Research ($0.50):** [41369825dbe793042ce32b35205980ed62edfea5fd1afb0b1e66dde83e2eaf0d](https://stellar.expert/explorer/testnet/tx/41369825dbe793042ce32b35205980ed62edfea5fd1afb0b1e66dde83e2eaf0d)
+- **BLOCKED Prompt Injection ($0.30, MerchantNotAllowed):** [67e95779524e3d3247665d7a31f44394d674a1591cdb67014931ff23235eb399](https://stellar.expert/explorer/testnet/tx/67e95779524e3d3247665d7a31f44394d674a1591cdb67014931ff23235eb399)
+
+Tests: **19/19 PASS** — 7 Soroban unit tests + 12 integration tests.
 
 Vault funded with 100.00 MockUSDC, `max_per_tx = 5`, `daily_limit = 10`.
 See `deployment-testnet.json` for accounts and Stage-1 approved/blocked tx hashes.
